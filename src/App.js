@@ -24,7 +24,6 @@ export default function App() {
   const [sort, setSort] = useState("order");
   const [search, setSearch] = useState("");
   const [newTask, setNewTask] = useState("");
-  const [isCompleted, setIsCompleted] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
 
   function handleAddTask() {
@@ -44,6 +43,14 @@ export default function App() {
     setTodos((updatedTodos) => updatedTodos.filter((todo) => todo.id !== id));
   }
 
+  function handleToggle(id) {
+    setTodos((prev) =>
+      prev.map((todo) =>
+        todo.id === id ? { ...todo, isCompleted: !todo.isCompleted } : todo,
+      ),
+    );
+  }
+
   const filteredTodos = !search
     ? todos
     : todos.filter((todo) =>
@@ -54,7 +61,12 @@ export default function App() {
     <div className="App">
       <Logo sort={sort} setSort={setSort} />
       <Search search={search} onSearch={setSearch} />
-      <TodoTask sort={sort} todos={filteredTodos} onDelete={handleDelete} />
+      <TodoTask
+        sort={sort}
+        todos={filteredTodos}
+        onDelete={handleDelete}
+        onToggle={handleToggle}
+      />
       <AddNewTask
         onAddTask={handleAddTask}
         newTask={newTask}
@@ -84,7 +96,7 @@ function Search({ search, onSearch }) {
   );
 }
 
-function TodoTask({ todos, sort, onDelete }) {
+function TodoTask({ todos, sort, onDelete, onToggle }) {
   let sortedTodo;
 
   if (sort === "order") sortedTodo = todos;
@@ -94,16 +106,27 @@ function TodoTask({ todos, sort, onDelete }) {
     <div>
       <ul className="ul">
         {sortedTodo.map((todo) => (
-          <Task todo={todo} key={todo.id} onDelete={onDelete} />
+          <Task
+            todo={todo}
+            key={todo.id}
+            onDelete={onDelete}
+            onToggle={onToggle}
+          />
         ))}
       </ul>
     </div>
   );
 }
-function Task({ todo, onDelete }) {
+function Task({ todo, onDelete, onToggle }) {
   return (
     <li>
-      <input type="checkbox" /> <span>{todo.task}</span>
+      <input
+      className="checkbox"
+        type="checkbox"
+        checked={todo.isCompleted}
+        onChange={() => onToggle(todo.id)}
+      />
+      <span className={todo.isCompleted ? "checked" : ""}>{todo.task}</span>
       <button onClick={() => onDelete(todo.id)}>🗑️</button>
     </li>
   );
@@ -111,7 +134,7 @@ function Task({ todo, onDelete }) {
 function AddNewTask({ onAddTask, newTask, setNewTask, isOpen }) {
   return (
     <>
-      <div>
+      <div className="InputNewTask">
         {isOpen && (
           <input
             className="NewTask"

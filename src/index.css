@@ -86,3 +86,15 @@ code {
   width: 50px;
   align-self: flex-end;
 }
+
+.checked {
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+.InputNewTask {
+  align-self: flex-end;
+  margin-top: auto;
+}
+.checkbox {
+  color: rgb(33, 33, 33);
+}
